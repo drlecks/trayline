@@ -22,9 +22,9 @@ All design decisions, data models, flows, and implementation plans live in `docs
 | [`docs/new-feature-revision.md`](docs/new-feature-revision.md) | **Feature compliance rules** — core promise, 5 canonical user personas + test workflows, compliance checklist, active gaps audit. Read before designing any new feature. |
 | [`docs/tech-stack.md`](docs/tech-stack.md) | Full tech stack, AI Terminal Adapter interface and architecture |
 | [`docs/design-principles.md`](docs/design-principles.md) | UI layout, color system, typography, motion rules, status pill states |
-| [`docs/data-model.md`](docs/data-model.md) | Folder structure, all file schemas (card, tray step.json, worker step.json, skill, MCP), atomic card movement rules, audit log schema |
+| [`docs/data-model.md`](docs/data-model.md) | Folder structure, all file schemas (card, tray step.json, worker, source and outlet step.json, credentials), atomic card movement rules, audit log schema |
 | [`docs/user-flows.md`](docs/user-flows.md) | All UX flows — first launch, workflow author, card creation, worker runs, import/export |
-| [`docs/features.md`](docs/features.md) | Detailed feature designs — left rail, tray/worker detail views, card viewer, terminal layers, scheduler, skill finder, error tray |
+| [`docs/features.md`](docs/features.md) | Detailed feature designs — left rail, tray/worker detail views, card viewer, terminal layers, scheduler, context packs, sources, outlets, credentials, error tray |
 | [`docs/implementation/tasks.md`](docs/implementation/tasks.md) | **Master task list** — all phases with done/not-done status |
 | [`docs/release.md`](docs/release.md) | CI release pipeline, versioning, code signing, notarization, auto-updates |
 
@@ -33,9 +33,13 @@ All design decisions, data models, flows, and implementation plans live in `docs
 Each phase in `docs/implementation/` has its own file with detailed tasks and acceptance criteria:
 
 **MVP:** phase-0 through phase-13  
-**N2 (Skills & MCPs):** phase-n2-1 through phase-n2-8  
+**N2 (Skills & MCPs):** phase-n2-1 through phase-n2-8 — history only, removed in N8  
 **N3 (Sources & Batch Workers):** phase-n3-1 through phase-n3-4  
-**N4 (Observability):** phase-n4-1
+**N5 (Orchestration & Live Dashboard):** phase-n5-1 through phase-n5-3  
+**N6 (Mainstream Adoption):** phase-n6-1 through phase-n6-3  
+**N7 to N13:** one file each — local LLM, removal of skills & MCPs, connectors, onboarding, connected AI, background process, AI source
+
+Skills and MCPs no longer exist in the app. Context packs replaced skills; credentials, source channels and outlet steps replaced MCPs. Ignore them where older phase files describe them.
 
 ---
 
@@ -44,7 +48,7 @@ Each phase in `docs/implementation/` has its own file with detailed tasks and ac
 - **Electron** + **Node.js 22.12+** + **TypeScript** (main process)
 - **React 18** + **Vite** + **Tailwind CSS** + **shadcn/ui** (renderer)
 - **node-pty** — spawning AI CLI agents | **chokidar** — file watching | **better-sqlite3** — audit log
-- **keytar** — OS keychain for MCP credentials | **node-cron** — scheduler | **xterm.js** — terminal
+- **keytar** — OS keychain for credential secrets | **node-cron** — scheduler | **xterm.js** — terminal
 
 ---
 
@@ -59,14 +63,11 @@ Workers never call Claude Code directly. They call the `AITerminalAdapter` inter
 ### Atomic card movement
 A card only changes folders when the work producing it has fully completed. Source cards stay in `ready/` during runs. Output is written to `.tmp`, then renamed. The audit log entry is written *before* the file move so it can be replayed. On launch, orphaned runs are marked failed and source cards are left untouched. See [`docs/data-model.md`](docs/data-model.md) for the full protocol.
 
-### MCP credentials
-**Never** store MCP credentials in files. Always use `keytar` (OS keychain). `mcp.json` declares what credentials are needed; `state/status.json` stores only boolean flags. This holds for exports too — credentials never travel in a zip.
+### Credentials
+**Never** write passwords or API keys to disk. They live in the OS keychain through `keytar` (`src/main/services/credential-service.ts`); `credentials/<id>/credential.json` holds only non-secret config. HTTP headers refer to a secret as `{{secret:key_name}}`, resolved in the main process when the call is made and never sent to the renderer. Exports never contain secrets.
 
-### Pre-flight before every worker run
-Before entering Running state, verify all selected MCPs are in Ready state. If any aren't, abort with `run_aborted_mcp_not_ready` and surface exactly which MCP is blocking. Never let a run fail silently due to missing credentials.
-
-### Skill security
-Skills are instructions only (markdown + JSON). Reject any skill install that contains executables (`.exe`, `.sh`, `.bat`, `.dll`, `.so`, binaries). MCP installs from URL require an explicit user checkbox confirmation because they execute code.
+### Missing requirements stop a run
+A worker whose AI terminal is not available, or a source or outlet whose credential or secret is missing, must fail with a message that names what is missing. Never let a run fail silently.
 
 ---
 
@@ -74,8 +75,7 @@ Skills are instructions only (markdown + JSON). Reject any skill install that co
 
 - Step folders are prefixed with their order index: `01-intake/`, `02-extract/`. Reordering a workflow renumbers these folders.
 - The error tray is always `99-errors/` — auto-created, never manually ordered.
-- System skills live in `skills/_system/` — restored from app bundle on every launch if missing.
-- MCP credentials live in OS keychain, never in `mcps/<id>/`.
+- Credentials are global, one folder each: `credentials/<id>/`. Their secrets live in the OS keychain, never in that folder.
 
 ---
 
@@ -119,7 +119,7 @@ Concretely:
 - Changed how a UI screen or flow works → update `docs/user-flows.md` and/or `docs/features.md`
 - Added, removed, or swapped a library → update `docs/tech-stack.md`
 - Changed a color, spacing rule, motion value, or component visual → update `docs/design-principles.md`
-- Changed how skills or MCPs are installed, validated, or executed → update `docs/skills-and-mcps.md`
+- Changed how credentials, source channels or outlets work → update `docs/data-model.md` and `docs/features.md`
 - Changed the adapter interface or the worker execution protocol → update `docs/tech-stack.md`
 - Completed a phase task or changed its scope → update the relevant `docs/implementation/phase-*.md` file and check it off in `docs/implementation/tasks.md`
 - Changed something that touches the app's core concept or vocabulary → update `docs/app-description.md`
