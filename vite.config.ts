@@ -26,6 +26,11 @@ const mainExternals = [
   'node-cron',
   'cron-parser',
   'archiver',
+  // Finds its fonts and color profile next to its own files (import.meta.url).
+  'pdfkit',
+  // Optional in unzipper (via exceljs), loaded only to read zips from S3, which
+  // Trayline never does. Not installed.
+  '@aws-sdk/client-s3',
 ]
 
 export default defineConfig({
@@ -37,7 +42,11 @@ export default defineConfig({
         vite: {
           build: {
             outDir: 'dist-electron/main',
-            rollupOptions: {
+            rolldownOptions: {
+              // The main process is an ES module, which has no `require`. This
+              // makes bundled CommonJS packages (dotenv first of all) load Node's
+              // built-ins through createRequire; without it the app crashes on launch.
+              platform: 'node',
               external: mainExternals,
             },
           },

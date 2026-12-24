@@ -76,7 +76,7 @@ If you can describe the process in plain English, Trayline can turn it into a wo
 |---|---|
 | Desktop shell | Electron |
 | Runtime | Node.js 20+, TypeScript |
-| UI | React 18, Vite, Tailwind CSS, shadcn/ui |
+| UI | React 19, Vite, Tailwind CSS, shadcn/ui |
 | AI terminal | node-pty (spawns Claude Code or any CLI agent) |
 | File watching | chokidar |
 | Local database | better-sqlite3 (audit log index) |
@@ -94,7 +94,7 @@ Trayline wraps CLI AI agents (Claude Code by default) through an **AI Terminal A
 Trayline has not yet shipped a user-facing release. If you want to run it locally from source:
 
 **Prerequisites**
-- Node.js 22.12+, 24 or 26 (`.nvmrc` pins 22, the version CI uses). Electron and `@electron/rebuild` need 22.12 or newer.
+- Node.js 22.22.2+, 24.15+ or 26 (`.nvmrc` pins 22, the version CI uses). `node-gyp`, which builds the native modules, needs those versions.
 - [pnpm](https://pnpm.io) 11 (`npm i -g pnpm@11`, or `corepack enable`)
 - A working installation of [Claude Code](https://claude.ai/code) (or another supported CLI agent) on your `PATH`
 - **Linux only:** a C/C++ toolchain and libsecret headers to build the native modules (`better-sqlite3`, `keytar`, `node-pty`). On Debian/Ubuntu:

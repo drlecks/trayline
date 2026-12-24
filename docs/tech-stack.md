@@ -5,7 +5,7 @@
 ## Shell & Runtime
 
 - **Electron** — desktop wrapper; native file system, subprocess, OS notifications
-- **Node.js 22.12+ / 24 / 26** — main process (enforced by `engines` + `engineStrict`; Electron and `@electron/rebuild` need 22.12+)
+- **Node.js 22.22.2+ / 24.15+ / 26** — main process (enforced by `engines` + `engineStrict`; `node-gyp` 13 needs those versions)
 - **TypeScript** — across both processes (main + renderer)
 - **Vite** — renderer build tool
 
@@ -13,7 +13,7 @@
 
 ## UI (Renderer Process)
 
-- **React 18** — renderer framework
+- **React 19** — renderer framework
 - **Tailwind CSS** — styling
 - **shadcn/ui** — base components (buttons, dialogs, forms)
 - **lucide-react** — icons
