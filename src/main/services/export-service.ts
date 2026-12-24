@@ -3,7 +3,7 @@ import { tmpdir } from 'os'
 import fs from 'fs/promises'
 import { createWriteStream } from 'fs'
 import { app } from 'electron'
-import archiver from 'archiver'
+import { ZipArchive } from 'archiver'
 import AdmZip from 'adm-zip'
 import { Paths } from './fs-service'
 import type {
@@ -31,7 +31,7 @@ function isSafeFolderName(name: string): boolean {
 const SKIP_DIRS = new Set(['runs', 'state', '.history'])
 
 async function addDirectory(
-  archive: archiver.Archiver,
+  archive: ZipArchive,
   dirPath: string,
   archivePath: string,
   options: ExportOptions,
@@ -78,7 +78,7 @@ async function exportProject(
   const manifest = buildManifest()
 
   const output = createWriteStream(outputPath)
-  const archive = archiver('zip', { zlib: { level: 6 } })
+  const archive = new ZipArchive({ zlib: { level: 6 } })
 
   const finished = new Promise<void>((resolve, reject) => {
     output.on('close', resolve)
