@@ -62,7 +62,7 @@
     "node-pty": "1.1.0",
     "nodemailer": "10.3.1",
     "pdfkit": "0.21.0",
-    "react-hook-form": "7.81.0",
+    "react-hook-form": "7.93.0",
     "tailwind-merge": "2.6.1",
     "zod": "4.6.7",
     "zustand": "5.0.16"
