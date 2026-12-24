@@ -45,8 +45,8 @@ Skills and MCPs no longer exist in the app. Context packs replaced skills; crede
 
 ## Tech Stack (Quick Reference)
 
-- **Electron** + **Node.js 22.12+** + **TypeScript** (main process)
-- **React 18** + **Vite** + **Tailwind CSS** + **shadcn/ui** (renderer)
+- **Electron** + **Node.js 22.22.2+** + **TypeScript** (main process)
+- **React 19** + **Vite** + **Tailwind CSS** + **shadcn/ui** (renderer)
 - **node-pty** — spawning AI CLI agents | **chokidar** — file watching | **better-sqlite3** — audit log
 - **keytar** — OS keychain for credential secrets | **node-cron** — scheduler | **xterm.js** — terminal
 

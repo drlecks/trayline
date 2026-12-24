@@ -166,15 +166,13 @@ The workflow uses `secrets.GITHUB_TOKEN` to create the GitHub Release. Make sure
 
 Pull requests are scanned by Centurion Cloud Security (secrets, workflow security, vulnerable dependencies). Verified non-applicable advisories are suppressed, with reasons and an expiry date, in `.centurion-cloud.yml`. That file is read from the base branch, so edits take effect after merge.
 
-Known dependency advisories that need a major upgrade, tracked for a follow-up:
+Some transitive packages are pinned to their fixed versions under `overrides` in `pnpm-workspace.yaml`. Two of those are major jumps, because the older line has no fix: `tar` 7 → 8 (used by `node-gyp` and `electron-builder` at build time only; it needs `node-gyp` 13.2, pinned too) and `unzipper` 0.10 → 0.12 (used by `exceljs` only to read workbooks as a stream, which Trayline does not do).
 
-| Package | Why it matters | Fix |
+Known dependency advisories still open:
+
+| Package | Why it does not affect Trayline | Fix |
 |---|---|---|
-| `electron` 31 (EOL) | Chromium/Electron runtime advisories ship inside the app | Electron ≥ 43.7.3 |
-| `electron-builder` 24 (`app-builder-lib`, `builder-util-runtime` 9.2.4, `tar` 6) | AppImage search-path advisory affects the shipped Linux build; the rest are build-time | electron-builder ≥ 26.15 |
-| `vite` 5, `vitest` 2 (`esbuild`, `tinypool`, `@vitest/mocker`) | Dev-server / test-runner only, not shipped | vite ≥ 6.4.3, vitest ≥ 3.2.6 |
-| `zod` 3 | Memory exhaustion on oversized collections (e.g. a crafted import) | zod ≥ 4.6.6 |
-| `postcss-selector-parser` 6 (via Tailwind 3) | Build-time CSS parsing only | Tailwind 4 |
+| `minimatch` 9 and 10 (via `archiver`, `eslint` and `electron-builder`) | Trayline never passes patterns to it: exports use `archive.file` and `archive.append`, never `archive.glob` | `minimatch` 11, once those packages accept it |
 
 ---
 
