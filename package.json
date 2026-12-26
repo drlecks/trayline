@@ -60,15 +60,15 @@
     "lucide-react": "1.93.0",
     "node-cron": "4.6.0",
     "node-pty": "1.1.0",
-    "nodemailer": "10.3.1",
+    "nodemailer": "10.6.7",
     "pdfkit": "0.21.0",
-    "react-hook-form": "7.81.0",
+    "react-hook-form": "7.93.0",
     "tailwind-merge": "2.6.1",
     "zod": "4.6.7",
     "zustand": "5.0.16"
   },
   "devDependencies": {
-    "@electron/rebuild": "4.1.0",
+    "@electron/rebuild": "4.2.1",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "22.20.5",
     "@types/node-cron": "3.0.11",
@@ -85,7 +85,7 @@
     "react-dom": "19.3.1",
     "tailwindcss": "3.4.19",
     "typescript": "7.0.2",
-    "vite": "8.3.8",
+    "vite": "8.4.4",
     "vite-plugin-electron": "0.29.1",
     "vite-plugin-electron-renderer": "1.0.0",
     "vitest": "4.1.12"
